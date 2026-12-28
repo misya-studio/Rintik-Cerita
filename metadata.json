@@ -1,0 +1,6 @@
+{
+  "name": "Rintik Cerita",
+  "description": "Aplikasi membaca buku cerita interaktif untuk anak di tablet — cabang dari Rintiklab.my.id dengan ilustrasi warna-warni, suara narasi, dan animasi sentuh di setiap halaman.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
