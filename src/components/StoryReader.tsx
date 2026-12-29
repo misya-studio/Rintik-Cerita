@@ -16,6 +16,8 @@ import {
   Sparkles,
   Hand,
   Repeat,
+  FileDown,
+  Loader2,
 } from 'lucide-react';
 import { NarrationSpeed, ReaderLayoutMode, Story, StoryHotspot } from '../types/story';
 import {
@@ -24,12 +26,8 @@ import {
   playPageFlip,
   playSoundEffect,
 } from '../utils/audioEngine';
-import {
-  speakShortText,
-  startPageNarration,
-  stopNarration,
-  tokenizeWords,
-} from '../utils/narrator';
+import { exportStoryToPdf } from '../utils/exportPdf';
+import { startPageNarration, stopNarration } from '../utils/narrator';
 import { AmbientLayer } from './AmbientLayer';
 import { TouchBurst, TouchBurstLayer } from './TouchBurstLayer';
 
@@ -84,12 +82,11 @@ export function StoryReader({
   const [showCelebration, setShowCelebration] = useState(false);
 
   const [isNarrating, setIsNarrating] = useState(false);
-  const [activeWordIndex, setActiveWordIndex] = useState(-1);
-  const [tappedWordIndex, setTappedWordIndex] = useState<number | null>(null);
+  const [shouldAutoStart, setShouldAutoStart] = useState(false);
 
   const [bursts, setBursts] = useState<TouchBurst[]>([]);
-  const [bouncingHotspotId, setBouncingHotspotId] = useState<string | null>(null);
   const [imgFailed, setImgFailed] = useState(false);
+  const [isExportingPdf, setIsExportingPdf] = useState(false);
 
   const stopNarrationRef = useRef<(() => void) | null>(null);
   const autoTurnTimerRef = useRef<number | null>(null);
@@ -98,7 +95,6 @@ export function StoryReader({
   const stageRef = useRef<HTMLDivElement | null>(null);
 
   const page = story.pages[pageIndex];
-  const wordSpans = useMemo(() => tokenizeWords(page.text), [page.text]);
 
   const storyTotalHotspots = useMemo(
     () => story.pages.reduce((sum, p) => sum + p.hotspots.length, 0),
@@ -112,7 +108,6 @@ export function StoryReader({
       ),
     [story, discoveredHotspots],
   );
-  const pageStarsEarned = page.hotspots.filter((h) => discoveredHotspots[h.id]).length;
 
   const cancelPlayback = useCallback(() => {
     if (autoTurnTimerRef.current !== null) {
@@ -126,7 +121,6 @@ export function StoryReader({
       stopNarration();
     }
     setIsNarrating(false);
-    setActiveWordIndex(-1);
   }, []);
 
   const goToPage = useCallback(
@@ -148,8 +142,6 @@ export function StoryReader({
     },
     [cancelPlayback, onPageChange, sfxEnabled, story.id],
   );
-
-  const [shouldAutoStart, setShouldAutoStart] = useState(false);
 
   const handleFinishStory = useCallback(() => {
     cancelPlayback();
@@ -185,15 +177,13 @@ export function StoryReader({
     stopNarrationRef.current = startPageNarration({
       text: page.text,
       speed: narrationSpeed,
-      onWordChange: (idx) => setActiveWordIndex(idx),
       onFinish: () => {
         setIsNarrating(false);
-        setActiveWordIndex(-1);
         stopNarrationRef.current = null;
         if (autoTurn && pageIndex < story.pages.length - 1) {
           autoTurnTimerRef.current = window.setTimeout(() => {
             handleNextPage(true);
-          }, 1250);
+          }, 1200);
         }
       },
     });
@@ -213,6 +203,16 @@ export function StoryReader({
       startNarrationForCurrentPage();
     }
   }, [cancelPlayback, isNarrating, startNarrationForCurrentPage]);
+
+  const handleExportPdf = useCallback(async () => {
+    if (isExportingPdf) return;
+    setIsExportingPdf(true);
+    try {
+      await exportStoryToPdf(story);
+    } finally {
+      setIsExportingPdf(false);
+    }
+  }, [isExportingPdf, story]);
 
   // Clean up speech on unmount
   useEffect(() => {
@@ -234,12 +234,13 @@ export function StoryReader({
         e.preventDefault();
         toggleNarration();
       } else if (e.key === 'Escape') {
+        cancelPlayback();
         onClose();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleNextPage, handlePrevPage, onClose, toggleNarration]);
+  }, [cancelPlayback, handleNextPage, handlePrevPage, onClose, toggleNarration]);
 
   const spawnBurst = useCallback((xPercent: number, yPercent: number, kind: TouchBurst['kind'], reaction?: string) => {
     const id = (burstSeqRef.current += 1);
@@ -249,40 +250,37 @@ export function StoryReader({
     }, 1900);
   }, []);
 
-  const handleStageTap = (e: ReactMouseEvent<HTMLDivElement>) => {
-    if (!stageRef.current) return;
-    const rect = stageRef.current.getBoundingClientRect();
-    const xPercent = ((e.clientX - rect.left) / rect.width) * 100;
-    const yPercent = ((e.clientY - rect.top) / rect.height) * 100;
-    playGentleTap(sfxEnabled);
-    spawnBurst(xPercent, yPercent, page.touchParticle);
-  };
-
-  const handleHotspotTap = (hotspot: StoryHotspot, e: ReactMouseEvent<HTMLButtonElement>) => {
-    e.stopPropagation();
+  const triggerHotspot = (hotspot: StoryHotspot, burstX = hotspot.x, burstY = hotspot.y) => {
     const isNew = !discoveredHotspots[hotspot.id];
     playSoundEffect(isNew ? 'starWin' : hotspot.sound, sfxEnabled);
     if (isNew) {
       onDiscoverHotspot(hotspot.id);
     }
-    setBouncingHotspotId(hotspot.id);
-    window.setTimeout(() => setBouncingHotspotId((curr) => (curr === hotspot.id ? null : curr)), 650);
-    spawnBurst(hotspot.x, hotspot.y, hotspot.particle, hotspot.reaction);
-
-    // Speak cheerful reaction if narrator isn't currently reading the main sentence
-    if (!isNarrating) {
-      speakShortText(hotspot.reaction, narrationSpeed);
-    }
+    spawnBurst(burstX, burstY, hotspot.particle, hotspot.reaction);
   };
 
-  const handleWordTap = (word: string, idx: number) => {
-    const cleanWord = word.replace(/[.,!?;:"'()]/g, '');
-    if (!cleanWord) return;
-    playGentleTap(sfxEnabled);
-    setTappedWordIndex(idx);
-    window.setTimeout(() => setTappedWordIndex((curr) => (curr === idx ? null : curr)), 600);
-    if (!isNarrating) {
-      speakShortText(cleanWord, 'slow');
+  const handleStageTap = (e: ReactMouseEvent<HTMLDivElement>) => {
+    if (!stageRef.current) return;
+    const rect = stageRef.current.getBoundingClientRect();
+    const xPercent = ((e.clientX - rect.left) / rect.width) * 100;
+    const yPercent = ((e.clientY - rect.top) / rect.height) * 100;
+
+    // Silent proximity hit check so tapping near characters still triggers reactions without obstructing the art
+    let closestHotspot: StoryHotspot | null = null;
+    let closestDist = 16;
+    for (const hotspot of page.hotspots) {
+      const dist = Math.hypot(xPercent - hotspot.x, yPercent - hotspot.y);
+      if (dist <= closestDist) {
+        closestDist = dist;
+        closestHotspot = hotspot;
+      }
+    }
+
+    if (closestHotspot) {
+      triggerHotspot(closestHotspot, xPercent, yPercent);
+    } else {
+      playGentleTap(sfxEnabled);
+      spawnBurst(xPercent, yPercent, page.touchParticle);
     }
   };
 
@@ -348,6 +346,23 @@ export function StoryReader({
           >
             {isImmersive ? <BookOpen className="h-4 w-4 text-[#0F766E]" /> : <Maximize2 className="h-4 w-4 text-[#0F766E]" />}
             <span>{isImmersive ? 'Dua Halaman' : 'Ilustrasi Penuh'}</span>
+          </button>
+
+          {/* Export storybook to printable PDF */}
+          <button
+            type="button"
+            onClick={handleExportPdf}
+            disabled={isExportingPdf}
+            aria-label="Ekspor cerita ke PDF"
+            title="Unduh buku cerita sebagai PDF siap cetak"
+            className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#DFD6C7] bg-[#FFFEFA] px-3 text-xs font-semibold text-[#231F1A] transition-colors hover:bg-[#EFE9DC] disabled:opacity-60 whitespace-nowrap shrink-0"
+          >
+            {isExportingPdf ? (
+              <Loader2 className="h-4 w-4 animate-spin text-[#0F766E]" />
+            ) : (
+              <FileDown className="h-4 w-4 text-[#0F766E]" />
+            )}
+            <span className="hidden sm:inline">{isExportingPdf ? 'Menyiapkan...' : 'PDF'}</span>
           </button>
 
           {/* Favorite button */}
@@ -447,7 +462,23 @@ export function StoryReader({
               </button>
               <button
                 type="button"
-                onClick={onClose}
+                onClick={handleExportPdf}
+                disabled={isExportingPdf}
+                className="flex min-h-[48px] items-center gap-2 rounded-xl border border-[#0F766E]/30 bg-teal-50 px-5 text-sm font-semibold text-[#0F766E] transition-colors hover:bg-teal-100/80 disabled:opacity-60"
+              >
+                {isExportingPdf ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <FileDown className="h-4 w-4" />
+                )}
+                <span>{isExportingPdf ? 'Menyiapkan PDF...' : 'Unduh PDF'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  cancelPlayback();
+                  onClose();
+                }}
                 className="flex min-h-[48px] items-center gap-2 rounded-xl bg-[#E45B47] px-6 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#D04935]"
               >
                 <BookOpen className="h-4 w-4" />
@@ -506,40 +537,6 @@ export function StoryReader({
               {/* Subtle living world animations */}
               <AmbientLayer theme={page.ambientTheme} />
 
-              {/* Tappable character hotspots (collectible discovery stars) */}
-              {page.hotspots.map((hotspot) => {
-                const isDiscovered = Boolean(discoveredHotspots[hotspot.id]);
-                const isBouncing = bouncingHotspotId === hotspot.id;
-                return (
-                  <button
-                    key={hotspot.id}
-                    type="button"
-                    onClick={(e) => handleHotspotTap(hotspot, e)}
-                    aria-label={`${hotspot.label}. Ketuk untuk berinteraksi.`}
-                    style={{ left: `${hotspot.x}%`, top: `${hotspot.y}%` }}
-                    className={`absolute z-10 flex min-h-[52px] min-w-[52px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300 ${
-                      isBouncing ? 'animate-hotspot-bounce' : ''
-                    }`}
-                  >
-                    {!isDiscovered && (
-                      <span
-                        className="animate-hotspot-ring pointer-events-none absolute h-10 w-10 rounded-full border-2 border-amber-200 bg-amber-300/20"
-                        aria-hidden="true"
-                      />
-                    )}
-                    <span
-                      className={`flex h-9 w-9 items-center justify-center rounded-full shadow-md transition-transform active:scale-90 ${
-                        isDiscovered
-                          ? 'bg-amber-400/95 text-white ring-2 ring-white/90'
-                          : 'bg-[#FFFEFA]/85 text-amber-500 ring-2 ring-amber-300/90 backdrop-blur-[2px]'
-                      }`}
-                    >
-                      <Star className={`h-4 w-4 ${isDiscovered ? 'fill-white' : 'fill-amber-300/60'}`} />
-                    </span>
-                  </button>
-                );
-              })}
-
               {/* Touch-anywhere animation burst particles & reaction bubbles */}
               <TouchBurstLayer bursts={bursts} />
 
@@ -549,15 +546,7 @@ export function StoryReader({
                 <span>{page.touchHint}</span>
               </div>
 
-              {/* Page star counter top-right */}
-              <div className="pointer-events-none absolute right-3 top-3 z-10 flex items-center gap-1 rounded-full bg-black/45 px-2.5 py-1.5 text-xs font-semibold text-white backdrop-blur-sm tabular-nums">
-                <Star className="h-3.5 w-3.5 fill-amber-300 text-amber-300" />
-                <span>
-                  {pageStarsEarned}/{page.hotspots.length}
-                </span>
-              </div>
-
-              {/* Immersive mode text scrim overlay */}
+              {/* Immersive mode text scrim overlay (clean static prose, no word highlights) */}
               {isImmersive && (
                 <div
                   onClick={(e) => e.stopPropagation()}
@@ -565,33 +554,13 @@ export function StoryReader({
                 >
                   <p className="text-xs font-medium text-amber-200">{page.chapterTitle}</p>
                   <p className="mt-2 max-w-4xl text-lg leading-relaxed sm:text-2xl">
-                    {wordSpans.map((ws) => {
-                      const isActive = ws.index === activeWordIndex;
-                      const isTapped = ws.index === tappedWordIndex;
-                      return (
-                        <span key={ws.index}>
-                          <button
-                            type="button"
-                            onClick={() => handleWordTap(ws.word, ws.index)}
-                            className={`rounded-md px-0.5 transition-colors ${
-                              isActive
-                                ? 'bg-amber-300 text-[#231F1A] shadow-sm'
-                                : isTapped
-                                  ? 'bg-white/30 text-white'
-                                  : 'hover:bg-white/15'
-                            }`}
-                          >
-                            {ws.word}
-                          </button>{' '}
-                        </span>
-                      );
-                    })}
+                    {page.text}
                   </p>
                 </div>
               )}
             </div>
 
-            {/* Right Companion Paper Page: Story Text & Read-Along */}
+            {/* Right Companion Paper Page: Clean Story Text (no word-by-word highlights) */}
             {!isImmersive && (
               <div className="paper-surface relative flex min-h-0 flex-1 flex-col justify-between overflow-y-auto px-6 py-6 sm:px-9 sm:py-8">
                 <div>
@@ -602,45 +571,29 @@ export function StoryReader({
 
                   <div className="my-4 h-px w-full bg-[#ECE5D8]" />
 
-                  {/* Read-along interactive story prose */}
+                  {/* Calm, clear storybook prose */}
                   <p className="text-[19px] font-medium leading-[1.72] tracking-[-0.005em] text-[#231F1A] sm:text-[22px] lg:text-[24px]">
-                    {wordSpans.map((ws) => {
-                      const isActive = ws.index === activeWordIndex;
-                      const isTapped = ws.index === tappedWordIndex;
-                      return (
-                        <span key={ws.index}>
-                          <button
-                            type="button"
-                            onClick={() => handleWordTap(ws.word, ws.index)}
-                            className={`inline rounded-lg px-1 py-0.5 text-left transition-all duration-150 ${
-                              isActive
-                                ? 'bg-amber-300/90 text-[#1C1917] shadow-sm scale-[1.03]'
-                                : isTapped
-                                  ? 'bg-teal-100 text-[#0F766E]'
-                                  : 'hover:bg-[#F3ECE0]'
-                            }`}
-                          >
-                            {ws.word}
-                          </button>{' '}
-                        </span>
-                      );
-                    })}
+                    {page.text}
                   </p>
                 </div>
 
                 {/* Discovery checklist footer inside right page */}
                 <div className="mt-8 border-t border-[#ECE5D8] pt-4">
                   <p className="text-xs font-medium text-[#6E655A]">
-                    Temukan di halaman ini (sentuh bintang di gambar):
+                    Sentuh gambar atau ketuk label di bawah untuk melihat reaksi:
                   </p>
-                  <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-2 text-xs font-semibold">
+                  <div className="mt-2.5 flex flex-wrap gap-2 text-xs font-semibold">
                     {page.hotspots.map((h) => {
                       const found = Boolean(discoveredHotspots[h.id]);
                       return (
-                        <span
+                        <button
                           key={h.id}
-                          className={`inline-flex items-center gap-1.5 ${
-                            found ? 'text-[#0F766E]' : 'text-[#8C8175]'
+                          type="button"
+                          onClick={() => triggerHotspot(h)}
+                          className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border px-2.5 py-1 transition-colors active:scale-[0.97] ${
+                            found
+                              ? 'border-teal-200 bg-teal-50/80 text-[#0F766E] hover:bg-teal-100/80'
+                              : 'border-[#E5DDD0] bg-[#FAF8F3] text-[#6E655A] hover:border-[#D5CBB9] hover:text-[#231F1A]'
                           }`}
                         >
                           <Star
@@ -649,7 +602,7 @@ export function StoryReader({
                             }`}
                           />
                           <span>{h.label}</span>
-                        </span>
+                        </button>
                       );
                     })}
                   </div>
@@ -675,7 +628,7 @@ export function StoryReader({
       {/* Bottom thumb-zone narration & page navigation bar */}
       <footer className="shrink-0 border-t border-[#E5DDD0] bg-[#FAF8F3]/95 px-4 py-3 backdrop-blur-sm sm:px-6">
         <div className="mx-auto flex max-w-[1160px] flex-wrap items-center justify-between gap-3">
-          {/* Primary narration action + speed control */}
+          {/* Primary narration action + speed control + auto-turn */}
           <div className="flex items-center gap-2.5">
             <button
               type="button"

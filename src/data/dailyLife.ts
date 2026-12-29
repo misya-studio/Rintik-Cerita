@@ -1,0 +1,63 @@
+import { DailyLifeBookItem } from '../types/story';
+
+export const DAILY_LIFE_BOOKS: DailyLifeBookItem[] = [
+  {
+    number: 1,
+    title: 'Sosis & Baso Bakar Umma',
+    activityHint: 'Makan bersama & doa sebelum–sesudah makan',
+    roomLabel: 'Dapur & Ruang Makan',
+    accentColor: '#D97706',
+    adabNote: 'Doa sebelum makan & doa sesudah makan bersama Umma.',
+    storyId: 'sosis-baso-bakar',
+  },
+  {
+    number: 2,
+    title: 'Kangen Papah',
+    activityHint: 'Rindu Papah lembur malam & doa sebelum tidur',
+    roomLabel: 'Kamar Tidur Maryam',
+    accentColor: '#4F46E5',
+    adabNote: 'Mengungkap rasa rindu, doa sebelum tidur, & mendoakan Papah.',
+    storyId: 'kangen-papah',
+  },
+  {
+    number: 3,
+    title: 'Cuci Tangan & Sikat Gigi',
+    activityHint: 'Menjaga kebersihan & doa masuk–keluar kamar mandi',
+    roomLabel: 'Kamar Mandi Ceria',
+    accentColor: '#0EA5A4',
+    adabNote: 'Doa masuk & keluar kamar mandi serta adab menjaga kebersihan diri.',
+    storyId: 'cuci-tangan-sikat-gigi',
+  },
+  {
+    number: 4,
+    title: 'Merapikan Mainan Bersama',
+    activityHint: 'Mengembalikan balok & buku ke tempatnya',
+    roomLabel: 'Sudut Baca & Bermain',
+    accentColor: '#0F766E',
+    storyId: null,
+  },
+  {
+    number: 5,
+    title: 'Sarapan Hangat Keluarga',
+    activityHint: 'Menyiapkan meja makan & berbagi cerita pagi',
+    roomLabel: 'Dapur & Ruang Makan',
+    accentColor: '#E45B47',
+    storyId: null,
+  },
+  {
+    number: 6,
+    title: 'Menyiram Tanaman di Teras',
+    activityHint: 'Merawat bunga dan pohon kamboja',
+    roomLabel: 'Teras & Halaman Depan',
+    accentColor: '#16A34A',
+    storyId: null,
+  },
+  {
+    number: 7,
+    title: 'Membereskan Tempat Tidur',
+    activityHint: 'Melipat selimut sendiri setelah bangun',
+    roomLabel: 'Kamar Tidur Zen',
+    accentColor: '#6366F1',
+    storyId: null,
+  },
+];

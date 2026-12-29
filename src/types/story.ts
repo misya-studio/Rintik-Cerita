@@ -1,4 +1,10 @@
-export type StoryCategory = 'Petualangan' | 'Imajinasi' | 'Alam & Musik' | 'Kisah Nabi' | 'Seri Emosi';
+export type StoryCategory =
+  | 'Petualangan'
+  | 'Imajinasi'
+  | 'Alam & Musik'
+  | 'Kisah Nabi'
+  | 'Seri Emosi'
+  | 'Seri Kehidupan';
 
 export interface ProphetItem {
   number: number;
@@ -12,6 +18,16 @@ export interface EmotionBookItem {
   title: string;
   feelingHint: string;
   accentColor: string;
+  storyId: string | null;
+}
+
+export interface DailyLifeBookItem {
+  number: number;
+  title: string;
+  activityHint: string;
+  roomLabel: string;
+  accentColor: string;
+  adabNote?: string;
   storyId: string | null;
 }
 

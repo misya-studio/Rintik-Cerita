@@ -97,19 +97,19 @@ export const IBU_CHARACTER_ASSET: CharacterAsset = {
   ageLabel: 'Dewasa (30 tahun)',
   role: 'Sosok Umma hangat berkerudung & menenangkan',
   series: 'Seri Emosi',
-  referenceImage: './src/assets/images/char_ibu_ref_1798212657056.jpg',
+  referenceImage: './src/assets/images/char_ibu_ref_fair_1798556469012.jpg',
   referenceAlt:
-    'Lembar aset karakter Umma, ibu Indonesia lembut berkerudung hijau sage toska dengan tunik merah muda pudar dan rok krem panjang',
+    'Lembar aset karakter Umma berkulit putih cerah gading, ibu Indonesia lembut berkerudung hijau sage toska dengan tunik merah muda pudar dan rok krem panjang',
   accentColor: '#B45309',
   visualTraits: {
-    skin: 'Sawo matang hangat dengan pipi merona lembut',
+    skin: 'Putih cerah gading halus (seputih atau lebih cerah dari Maryam) dengan pipi merona lembut',
     hairOrHijab: 'Berkerudung (hijab) lembut warna hijau sage toska menutup rapi',
     eyes: 'Mata cokelat lembut dan penuh kasih',
     outfit: 'Tunik lengan panjang longgar dusty-rose dan rok panjang krem hangat',
     expressions: ['Senyum hangat', 'Tersenyum gembira', 'Mendengar tenang', 'Bangga penuh kasih'],
   },
   promptSpec:
-    "the exact same warm loving 30-year-old Indonesian mother Umma from the reference image: wearing a modest softly draped sage-teal hijab (kerudung) neatly covering hair and neck, warm light-brown skin, kind expressive dark brown eyes, soft rosy cheeks, wearing a loose dusty-rose long-sleeve tunic blouse and a soft warm cream ankle-length skirt, barefoot indoors, warm gouache and soft watercolor children's picture book style",
+    "the exact same warm loving 30-year-old Indonesian mother Umma from the reference image: wearing a modest softly draped sage-teal hijab (kerudung) neatly covering hair and neck, very fair luminous porcelain-ivory skin (as fair or even slightly fairer than Maryam's bright fair skin), kind expressive dark brown eyes, soft pale-pink rosy cheeks, wearing a loose dusty-rose long-sleeve tunic blouse and a soft warm cream ankle-length skirt, barefoot indoors, warm gouache and soft watercolor children's picture book style",
 };
 
 export const CHARACTER_ASSETS: CharacterAsset[] = [

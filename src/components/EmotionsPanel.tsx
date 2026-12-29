@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BookOpen, CheckCircle2, Clock, Star } from 'lucide-react';
+import { BookOpen, CheckCircle2, ChevronDown, ChevronUp, Clock, Star } from 'lucide-react';
 import { EMOTION_BOOKS } from '../data/emotions';
 import { CHARACTER_ASSETS } from '../data/characters';
 import { ROOM_ASSETS } from '../data/rooms';
@@ -21,6 +21,8 @@ export function EmotionsPanel({
   onOpenAdmin,
 }: EmotionsPanelProps) {
   const [selectedUpcoming, setSelectedUpcoming] = useState<EmotionBookItem | null>(null);
+  const [showAllBooks, setShowAllBooks] = useState(false);
+  const [showAssetsMobile, setShowAssetsMobile] = useState(false);
 
   const availableEmotionStories = EMOTION_BOOKS.map((book) => ({
     book,
@@ -58,9 +60,9 @@ export function EmotionsPanel({
         </p>
       </div>
 
-      {/* Featured cards for all available Emotion Series books */}
+      {/* Featured cards: horizontal swipe on mobile, full grid on tablet/desktop */}
       {availableEmotionStories.length > 0 && (
-        <div className="mt-7 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="no-scrollbar -mx-5 mt-6 flex gap-4 overflow-x-auto px-5 pb-2 snap-x snap-mandatory sm:mt-7 md:mx-0 md:grid md:grid-cols-2 md:gap-6 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-3">
           {availableEmotionStories.map(({ book, story }) => {
             const isCompleted = completedStories.includes(story.id);
             const totalStars = story.pages.reduce((sum, p) => sum + p.hotspots.length, 0);
@@ -73,7 +75,7 @@ export function EmotionsPanel({
             return (
               <div
                 key={story.id}
-                className="flex flex-col overflow-hidden rounded-[24px] bg-[#FFFEFA] shadow-[0_18px_48px_-22px_rgba(48,36,20,0.26)] ring-1 ring-[#E2D9C9]"
+                className="flex w-[82vw] max-w-[320px] shrink-0 snap-start flex-col overflow-hidden rounded-[24px] bg-[#FFFEFA] shadow-[0_18px_48px_-22px_rgba(48,36,20,0.26)] ring-1 ring-[#E2D9C9] md:w-auto md:max-w-none"
               >
                 <button
                   type="button"
@@ -181,8 +183,29 @@ export function EmotionsPanel({
         </div>
       )}
 
-      {/* Ordered 10-book Emotion Series grid */}
-      <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      {/* Section label + mobile expand toggle for 10 Emotion books */}
+      <div className="mt-6 flex items-center justify-between gap-2 sm:hidden">
+        <span className="text-xs font-semibold text-[#6E655A]">
+          Daftar 10 Buku (geser samping)
+        </span>
+        <button
+          type="button"
+          onClick={() => setShowAllBooks((prev) => !prev)}
+          className="inline-flex min-h-[36px] items-center gap-1 text-xs font-semibold text-[#E45B47]"
+        >
+          <span>{showAllBooks ? 'Ringkas' : 'Lihat semua'}</span>
+          {showAllBooks ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+        </button>
+      </div>
+
+      {/* Ordered 10-book Emotion Series list (horizontal swipe on mobile unless expanded) */}
+      <div
+        className={`mt-3 gap-3 sm:mt-6 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-5 ${
+          showAllBooks
+            ? 'grid grid-cols-2'
+            : 'no-scrollbar -mx-5 flex overflow-x-auto px-5 pb-1 snap-x snap-mandatory sm:mx-0'
+        }`}
+      >
         {EMOTION_BOOKS.map((book) => {
           const isAvailable = Boolean(book.storyId);
           const isDone = book.storyId ? completedStories.includes(book.storyId) : false;
@@ -200,6 +223,8 @@ export function EmotionsPanel({
                   : undefined
               }
               className={`flex min-h-[104px] flex-col items-start justify-between rounded-2xl px-4 py-3.5 text-left transition-all focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#E45B47]/30 ${
+                showAllBooks ? '' : 'w-[172px] shrink-0 snap-start sm:w-auto'
+              } ${
                 isAvailable
                   ? 'bg-[#FFFEFA] shadow-sm hover:-translate-y-0.5'
                   : isSelectedUpcoming
@@ -250,8 +275,26 @@ export function EmotionsPanel({
         })}
       </div>
 
+      {/* Mobile compact toggle for saved family & Rumah Zen assets */}
+      <button
+        type="button"
+        onClick={() => setShowAssetsMobile((prev) => !prev)}
+        className="mt-5 flex min-h-[48px] w-full items-center justify-between rounded-2xl bg-[#FAF6EE] px-4 py-3 text-left text-xs font-semibold text-[#231F1A] ring-1 ring-[#E2D9C9] sm:hidden"
+      >
+        <span>
+          Keluarga &amp; Ruangan Rumah Zen ({CHARACTER_ASSETS.length + ROOM_ASSETS.length} aset)
+        </span>
+        {showAssetsMobile ? (
+          <ChevronUp className="h-4 w-4 text-[#0F766E]" />
+        ) : (
+          <ChevronDown className="h-4 w-4 text-[#0F766E]" />
+        )}
+      </button>
+
+      {/* Saved family character & Rumah Zen assets (always open on desktop, toggled on mobile) */}
+      <div className={showAssetsMobile ? 'block' : 'hidden sm:block'}>
       {/* Saved family character assets strip */}
-      <div className="mt-8 rounded-[22px] bg-[#FAF6EE] p-5 ring-1 ring-[#E2D9C9] sm:p-6">
+      <div className="mt-4 rounded-[22px] bg-[#FAF6EE] p-5 ring-1 ring-[#E2D9C9] sm:mt-8 sm:p-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-xs font-medium text-[#0F766E]">
@@ -315,7 +358,7 @@ export function EmotionsPanel({
           </button>
         </div>
 
-        <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-7">
           {ROOM_ASSETS.map((room) => (
             <button
               key={room.id}
@@ -337,6 +380,7 @@ export function EmotionsPanel({
             </button>
           ))}
         </div>
+      </div>
       </div>
     </section>
   );

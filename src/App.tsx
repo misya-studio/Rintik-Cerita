@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { MouseEvent as ReactMouseEvent } from 'react';
-import { BookOpen, Star, Hand, Volume2 } from 'lucide-react';
+import { BookOpen, ChevronDown, ChevronUp, Star, Hand, Volume2 } from 'lucide-react';
 import { STORIES, TOTAL_STARS_AVAILABLE } from './data/stories';
 import {
   NarrationSpeed,
@@ -18,6 +18,7 @@ import { StoryReader } from './components/StoryReader';
 import { StarsModal } from './components/StarsModal';
 import { AdminPanel } from './components/AdminPanel';
 import { EmotionsPanel } from './components/EmotionsPanel';
+import { DailyLifePanel } from './components/DailyLifePanel';
 import { ProphetsPanel } from './components/ProphetsPanel';
 import { AmbientLayer } from './components/AmbientLayer';
 import { TouchBurst, TouchBurstLayer } from './components/TouchBurstLayer';
@@ -27,6 +28,7 @@ type FilterTab = 'Semua' | StoryCategory | 'Favorit';
 const FILTER_TABS: FilterTab[] = [
   'Semua',
   'Seri Emosi',
+  'Seri Kehidupan',
   'Kisah Nabi',
   'Petualangan',
   'Imajinasi',
@@ -40,6 +42,7 @@ export default function App() {
   const [activeFilter, setActiveFilter] = useState<FilterTab>('Semua');
   const [starsOpen, setStarsOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
+  const [showAllShelf, setShowAllShelf] = useState(false);
 
   // Sync family character & Rumah Zen room assets into localStorage memory on mount
   useEffect(() => {
@@ -274,6 +277,17 @@ export default function App() {
               type="button"
               onClick={() =>
                 document
+                  .getElementById('seri-kehidupan')
+                  ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+              }
+              className="whitespace-nowrap shrink-0 transition-colors hover:text-[#231F1A] hover:underline underline-offset-4"
+            >
+              Kehidupan
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                document
                   .getElementById('kisah-25-nabi')
                   ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
               }
@@ -307,6 +321,67 @@ export default function App() {
             <span>{readerState.lastStoryId ? 'Lanjut Membaca' : 'Baca Sekarang'}</span>
           </button>
         </div>
+
+        {/* Compact mobile quick-jump bar (horizontal swipe, zero clutter) */}
+        <nav
+          aria-label="Lompat ke bagian cerita"
+          className="no-scrollbar flex items-center gap-2 overflow-x-auto border-t border-[#EFE9DC] px-5 py-2 text-xs font-semibold text-[#5C5349] sm:hidden"
+        >
+          <button
+            type="button"
+            onClick={() =>
+              document
+                .getElementById('seri-emosi')
+                ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+            }
+            className="min-h-[34px] shrink-0 whitespace-nowrap rounded-lg bg-[#EFE9DC]/80 px-3 text-[#231F1A] active:bg-[#E4D9C5]"
+          >
+            Seri Emosi
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              document
+                .getElementById('seri-kehidupan')
+                ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+            }
+            className="min-h-[34px] shrink-0 whitespace-nowrap rounded-lg bg-[#EFE9DC]/80 px-3 text-[#231F1A] active:bg-[#E4D9C5]"
+          >
+            Harian
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              document
+                .getElementById('kisah-25-nabi')
+                ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+            }
+            className="min-h-[34px] shrink-0 whitespace-nowrap rounded-lg bg-[#EFE9DC]/80 px-3 text-[#231F1A] active:bg-[#E4D9C5]"
+          >
+            25 Nabi
+          </button>
+          <button
+            type="button"
+            onClick={() => scrollToShelf('Semua')}
+            className="min-h-[34px] shrink-0 whitespace-nowrap rounded-lg bg-[#EFE9DC]/80 px-3 text-[#231F1A] active:bg-[#E4D9C5]"
+          >
+            Rak Buku
+          </button>
+          <button
+            type="button"
+            onClick={() => scrollToShelf('Favorit')}
+            className="min-h-[34px] shrink-0 whitespace-nowrap rounded-lg bg-[#EFE9DC]/80 px-3 text-[#231F1A] active:bg-[#E4D9C5]"
+          >
+            Favorit
+          </button>
+          <button
+            type="button"
+            onClick={() => setAdminOpen(true)}
+            className="min-h-[34px] shrink-0 whitespace-nowrap rounded-lg bg-[#EFE9DC]/80 px-3 text-[#231F1A] active:bg-[#E4D9C5]"
+          >
+            Admin
+          </button>
+        </nav>
       </header>
 
       <main className="mx-auto max-w-6xl px-5 pb-20 pt-8 sm:px-8 sm:pt-12">
@@ -323,7 +398,7 @@ export default function App() {
 
             <p className="mt-4 max-w-xl text-base leading-relaxed text-[#6E655A] sm:text-lg">
               Nikmati pengalaman membuka buku cerita langsung di tablet dengan ilustrasi cat air yang
-              hangat, suara narasi ramah, kata yang menyala saat dibacakan, dan animasi seru ketika
+              hangat, suara narasi ramah dengan kecepatan yang bisa diatur, dan animasi seru ketika
               halaman disentuh.
             </p>
 
@@ -421,6 +496,14 @@ export default function App() {
           onOpenAdmin={() => setAdminOpen(true)}
         />
 
+        {/* Seri Kehidupan & Aktivitas Harian panel starting with Sosis & Baso Bakar Umma */}
+        <DailyLifePanel
+          stories={STORIES}
+          completedStories={readerState.completedStories}
+          discoveredHotspots={readerState.discoveredHotspots}
+          onOpenStory={openStory}
+        />
+
         {/* Kisah 25 Nabi panel starting with Nabi Adam AS */}
         <ProphetsPanel
           stories={STORIES}
@@ -484,29 +567,59 @@ export default function App() {
               </button>
             </div>
           ) : (
-            <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3 lg:gap-9">
-              {filteredStories.map((story) => {
-                const totalStars = story.pages.reduce((s, p) => s + p.hotspots.length, 0);
-                const starsEarned = story.pages.reduce(
-                  (s, p) =>
-                    s + p.hotspots.filter((h) => readerState.discoveredHotspots[h.id]).length,
-                  0,
-                );
-                return (
-                  <BookCoverCard
-                    key={story.id}
-                    story={story}
-                    isFavorite={readerState.favorites.includes(story.id)}
-                    isCompleted={readerState.completedStories.includes(story.id)}
-                    lastPageIndex={readerState.lastPageByStory[story.id] || 0}
-                    starsEarned={starsEarned}
-                    totalStars={totalStars}
-                    onOpen={openStory}
-                    onToggleFavorite={handleToggleFavorite}
-                  />
-                );
-              })}
-            </div>
+            <>
+              <div className="mt-5 flex items-center justify-between gap-2 sm:hidden">
+                <span className="text-xs font-semibold text-[#6E655A]">
+                  {filteredStories.length} buku (geser samping)
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowAllShelf((prev) => !prev)}
+                  className="inline-flex min-h-[36px] items-center gap-1 text-xs font-semibold text-[#E45B47]"
+                >
+                  <span>{showAllShelf ? 'Ringkas' : 'Lihat semua'}</span>
+                  {showAllShelf ? (
+                    <ChevronUp className="h-3.5 w-3.5" />
+                  ) : (
+                    <ChevronDown className="h-3.5 w-3.5" />
+                  )}
+                </button>
+              </div>
+
+              <div
+                className={`mt-3 gap-5 sm:mt-8 sm:grid sm:grid-cols-2 sm:gap-8 sm:overflow-visible sm:px-0 lg:grid-cols-3 lg:gap-9 ${
+                  showAllShelf
+                    ? 'grid grid-cols-1'
+                    : 'no-scrollbar -mx-5 flex overflow-x-auto px-5 pb-2 snap-x snap-mandatory sm:mx-0'
+                }`}
+              >
+                {filteredStories.map((story) => {
+                  const totalStars = story.pages.reduce((s, p) => s + p.hotspots.length, 0);
+                  const starsEarned = story.pages.reduce(
+                    (s, p) =>
+                      s + p.hotspots.filter((h) => readerState.discoveredHotspots[h.id]).length,
+                    0,
+                  );
+                  return (
+                    <div
+                      key={story.id}
+                      className={showAllShelf ? '' : 'w-[74vw] max-w-[280px] shrink-0 snap-start sm:w-auto sm:max-w-none'}
+                    >
+                      <BookCoverCard
+                        story={story}
+                        isFavorite={readerState.favorites.includes(story.id)}
+                        isCompleted={readerState.completedStories.includes(story.id)}
+                        lastPageIndex={readerState.lastPageByStory[story.id] || 0}
+                        starsEarned={starsEarned}
+                        totalStars={totalStars}
+                        onOpen={openStory}
+                        onToggleFavorite={handleToggleFavorite}
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+            </>
           )}
         </section>
 
@@ -517,17 +630,17 @@ export default function App() {
               01. Sentuh Setiap Gambar
             </p>
             <p className="mt-2 text-sm leading-relaxed text-[#6E655A]">
-              Setiap halaman memiliki bintang tersembunyi pada tokoh cerita. Sentuh untuk melihat
-              lompatan animasi, suara lucu, dan mengumpulkan bintang.
+              Sentuh area gambar untuk melihat animasi seru dan mendengar bunyi lembut, atau ketuk
+              label di samping teks untuk menemukan reaksi tokoh.
             </p>
           </div>
           <div>
             <p className="font-display text-lg font-semibold text-[#231F1A]">
-              02. Ikuti Kata yang Menyala
+              02. Narasi &amp; Balik Otomatis
             </p>
             <p className="mt-2 text-sm leading-relaxed text-[#6E655A]">
-              Saat tombol Bacakan ditekan, setiap kata akan menyala seiring suara narasi. Anak juga
-              bisa mengetuk satu kata untuk mendengarkannya pelan.
+              Tekan tombol Bacakan untuk mendengar cerita dengan pilihan kecepatan Pelan, Normal,
+              atau Cepat, serta opsi Otomatis tanpa sorotan kata yang mengganggu.
             </p>
           </div>
           <div>

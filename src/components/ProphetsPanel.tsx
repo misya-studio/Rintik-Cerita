@@ -160,8 +160,21 @@ export function ProphetsPanel({
         </div>
       )}
 
-      {/* Ordered 25 Prophets selector grid */}
-      <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      {/* Mobile hint above horizontal strip */}
+      <div className="mt-6 flex items-center justify-between gap-2 sm:hidden">
+        <span className="text-xs font-semibold text-[#6E655A]">
+          Daftar Nabi (geser samping)
+        </span>
+      </div>
+
+      {/* Ordered 25 Prophets selector list (horizontal swipe on mobile when collapsed) */}
+      <div
+        className={`mt-3 gap-3 sm:mt-6 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-5 ${
+          showAll
+            ? 'grid grid-cols-2'
+            : 'no-scrollbar -mx-5 flex overflow-x-auto px-5 pb-1 snap-x snap-mandatory sm:mx-0'
+        }`}
+      >
         {visibleProphets.map((prophet) => {
           const isAvailable = Boolean(prophet.storyId);
           const isDone = prophet.storyId ? completedStories.includes(prophet.storyId) : false;
@@ -174,6 +187,8 @@ export function ProphetsPanel({
               type="button"
               onClick={() => handleSelectProphet(prophet)}
               className={`flex min-h-[76px] flex-col items-start justify-between rounded-2xl px-4 py-3.5 text-left transition-all focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0F766E]/30 ${
+                showAll ? '' : 'w-[164px] shrink-0 snap-start sm:w-auto'
+              } ${
                 isAvailable
                   ? 'bg-[#FFFEFA] shadow-sm ring-2 ring-[#0F766E] hover:-translate-y-0.5'
                   : isSelectedUpcoming

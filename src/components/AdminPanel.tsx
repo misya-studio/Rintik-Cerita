@@ -14,10 +14,13 @@ import {
   VolumeX,
   Repeat,
   Home,
+  FileDown,
+  Loader2,
 } from 'lucide-react';
 import { CHARACTER_ASSETS, loadCharacterNotes, saveCharacterNotes } from '../data/characters';
 import { ROOM_ASSETS, loadRoomNotes, saveRoomNotes } from '../data/rooms';
 import { NarrationSpeed, ReaderStateStorage, Story } from '../types/story';
+import { exportStoryToPdf } from '../utils/exportPdf';
 
 interface AdminPanelProps {
   open: boolean;
@@ -59,6 +62,7 @@ export function AdminPanel({
   const [roomNotes, setRoomNotes] = useState<Record<string, string>>(() => loadRoomNotes());
   const [savedNoticeId, setSavedNoticeId] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [exportingStoryId, setExportingStoryId] = useState<string | null>(null);
 
   if (!open) return null;
 
@@ -101,6 +105,16 @@ export function AdminPanel({
     saveRoomNotes(next);
     setSavedNoticeId(roomId);
     window.setTimeout(() => setSavedNoticeId((curr) => (curr === roomId ? null : curr)), 1400);
+  };
+
+  const handleExportPdf = async (story: Story) => {
+    if (exportingStoryId) return;
+    setExportingStoryId(story.id);
+    try {
+      await exportStoryToPdf(story);
+    } finally {
+      setExportingStoryId(null);
+    }
   };
 
   return (
@@ -535,17 +549,33 @@ export function AdminPanel({
                             </span>
                           </td>
                           <td className="px-6 py-4 text-right">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                onClose();
-                                onOpenStory(story);
-                              }}
-                              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#FAF8F3] px-3.5 text-xs font-semibold text-[#E45B47] ring-1 ring-[#E2D9C9] transition-colors hover:bg-[#EFE9DC] whitespace-nowrap shrink-0"
-                            >
-                              <BookOpen className="h-3.5 w-3.5" />
-                              <span>Buka</span>
-                            </button>
+                            <div className="inline-flex items-center justify-end gap-2">
+                              <button
+                                type="button"
+                                onClick={() => handleExportPdf(story)}
+                                disabled={exportingStoryId === story.id}
+                                aria-label={`Ekspor ${story.title} ke PDF`}
+                                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-teal-50/90 px-3.5 text-xs font-semibold text-[#0F766E] ring-1 ring-teal-200 transition-colors hover:bg-teal-100/80 disabled:opacity-60 whitespace-nowrap shrink-0"
+                              >
+                                {exportingStoryId === story.id ? (
+                                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                ) : (
+                                  <FileDown className="h-3.5 w-3.5" />
+                                )}
+                                <span>{exportingStoryId === story.id ? 'PDF...' : 'PDF'}</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  onClose();
+                                  onOpenStory(story);
+                                }}
+                                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#FAF8F3] px-3.5 text-xs font-semibold text-[#E45B47] ring-1 ring-[#E2D9C9] transition-colors hover:bg-[#EFE9DC] whitespace-nowrap shrink-0"
+                              >
+                                <BookOpen className="h-3.5 w-3.5" />
+                                <span>Buka</span>
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       );
@@ -619,7 +649,7 @@ export function AdminPanel({
                     <div>
                       <p className="text-sm font-semibold text-[#231F1A]">Efek Suara Sentuh</p>
                       <p className="text-xs text-[#6E655A]">
-                        Bunyi musik lembut saat halaman atau bintang disentuh.
+                        Bunyi musik lembut saat halaman atau karakter disentuh.
                       </p>
                     </div>
                     <button
@@ -676,7 +706,7 @@ export function AdminPanel({
                   </h3>
                   <p className="mt-1 text-xs text-[#6E655A]">
                     Hanya menghapus riwayat halaman dan bintang. Aset karakter Zen, Maryam, Ayah,
-                    Umma, serta 6 aset ruangan Rumah Zen tetap tersimpan aman.
+                    Umma, serta {ROOM_ASSETS.length} aset ruangan Rumah Zen tetap tersimpan aman.
                   </p>
                 </div>
 

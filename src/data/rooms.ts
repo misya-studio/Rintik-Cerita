@@ -75,12 +75,12 @@ export const ROOM_ASSETS: RoomAsset[] = [
   },
   {
     id: 'kamar-anak',
-    name: 'Kamar Tidur Zen & Maryam',
-    zoneLabel: 'Area Istirahat Anak',
-    connectionHint: 'Suasana tenang untuk cerita pengantar tidur & rutinitas pagi',
+    name: 'Kamar Tidur Maryam',
+    zoneLabel: 'Area Istirahat Maryam',
+    connectionHint: 'Suasana tenang untuk cerita pengantar tidur & rutinitas Maryam',
     referenceImage: './src/assets/images/room_kamar_anak_1798297846936.jpg',
     referenceAlt:
-      'Ilustrasi kosong kamar tidur bersama Zen dan Maryam dengan ranjang kayu berselimut patchwork biru-krem, karpet bundar sage, relung duduk baca, rak mainan Montessori rendah, dan gantungan bintang bulan',
+      'Ilustrasi kosong kamar tidur Maryam dengan ranjang kayu berselimut patchwork biru-krem, karpet bundar sage, relung duduk baca, rak mainan Montessori rendah, dan gantungan bintang bulan',
     accentColor: '#3B82F6',
     keyElements: [
       'Ranjang kayu berselimut patchwork biru langit & krem',
@@ -96,7 +96,32 @@ export const ROOM_ASSETS: RoomAsset[] = [
       { label: 'Kayu Hangat', hex: '#C9955E' },
     ],
     promptSpec:
-      "inside the exact same cozy shared children's bedroom for Zen and Maryam (Kamar Tidur Anak Rumah Zen) from the reference image: warm wooden plank floor with a round woven cream-and-sage rug, neat wooden bed with sky-blue and cream patchwork quilt and cute cushion, wooden star-and-moon mobile hanging above the bed, wide wooden-framed window with tied cream curtains overlooking green trees, two low Montessori wooden toy shelves holding colorful blocks, picture books, and plush bunnies, a recessed cushioned reading nook on the left with mustard and dusty-rose pillows, and a small wooden clothes rack, warm gouache and soft watercolor children's picture book style",
+      "inside the exact same cozy girl's bedroom for Maryam (Kamar Tidur Maryam Rumah Zen) from the reference image: warm wooden plank floor with a round woven cream-and-sage rug, neat wooden bed with sky-blue and cream patchwork quilt and cute cushion, wooden star-and-moon mobile hanging above the bed, wide wooden-framed window with tied cream curtains overlooking green trees, two low Montessori wooden toy shelves holding colorful blocks, picture books, and plush bunnies, a recessed cushioned reading nook on the left with mustard and dusty-rose pillows, and a small wooden clothes rack, warm gouache and soft watercolor children's picture book style",
+  },
+  {
+    id: 'kamar-zen',
+    name: 'Kamar Tidur Zen',
+    zoneLabel: 'Area Istirahat Zen',
+    connectionHint: 'Tata letak berbeda dengan kamar Maryam, bernuansa biru-mustard & dunia balap',
+    referenceImage: './src/assets/images/room_kamar_zen_v2_1798554974885.jpg',
+    referenceAlt:
+      'Ilustrasi kosong kamar tidur Zen dengan tata letak unik: kasur di kiri lengkap boneka kucing hitam dan selimut biru-mustard, rak besar tengah berisi koleksi mobil Hot Wheels, figur ala Pokemon, robot kayu, dan buku, trek loop balap oranye di karpet jalanan, serta jendela dan meja belajar di kanan',
+    accentColor: '#2563EB',
+    keyElements: [
+      'Kasur kayu di sisi kiri dengan selimut biru-mustard & boneka kucing hitam',
+      'Trek balap loop oranye (gaya Hot Wheels) di atas karpet motif jalanan',
+      'Rak tengah berisi barisan mobil balap mini, buku, figur monster lucu, & robot kayu',
+      'Jendela besar & meja belajar kayu kecil berlampu mustard di sisi kanan',
+      'Bingkai gambar mobil balap merah & roket di dinding krem',
+    ],
+    palette: [
+      { label: 'Biru Sabak', hex: '#7191A9' },
+      { label: 'Trek Oranye', hex: '#E67A39' },
+      { label: 'Mustard Hangat', hex: '#DFBA69' },
+      { label: 'Kucing Hitam', hex: '#383635' },
+    ],
+    promptSpec:
+      "inside the exact same cozy 5-year-old boy's bedroom for Zen (Kamar Tidur Zen Rumah Zen) from the reference image — completely different layout from Maryam's bedroom with NO recessed wall nook: warm honey wooden plank floor, wooden single bed along the LEFT wall with slate-blue, mustard-yellow, and cream striped/patchwork quilt, navy pillow, and a cute fluffy BLACK CAT plush doll sitting next to a tiny yellow plush toy; tall warm-wood open bookcase centered on the BACK wall filled with miniature die-cast racing cars lined neatly across the top shelf, upright colorful picture books, friendly yellow, blue, and coral-orange pocket-monster-style figurines, wooden robots, and woven storage baskets below, with framed red race-car and rocket watercolor prints on the wall above; rectangular cream-and-blue road-track rug in the CENTER featuring an orange plastic toy car loop race track (Hot Wheels style) with tiny toy cars parked beside it; wide wooden-framed window with slate-blue and cream curtains on the RIGHT wall overlooking lush green tropical trees, and a small wooden kids' study desk and chair underneath holding colored pencils, sketchbook, and a mustard desk lamp, warm gouache and soft watercolor children's picture book style",
   },
   {
     id: 'sudut-baca',
@@ -127,26 +152,26 @@ export const ROOM_ASSETS: RoomAsset[] = [
     id: 'teras-taman',
     name: 'Teras & Halaman Depan',
     zoneLabel: 'Area Luar Rumah',
-    connectionHint: 'Fasad utama Rumah Zen untuk adegan berangkat, pulang, & main di halaman',
-    referenceImage: './src/assets/images/room_teras_taman_1798297849498.jpg',
+    connectionHint: 'Fasad asli Rumah Zen untuk adegan berangkat, pulang, & main di halaman',
+    referenceImage: './src/assets/images/room_teras_real_1798473942481.jpg',
     referenceAlt:
-      'Ilustrasi eksterior Rumah Zen bergaya rumah Indonesia hangat beratap genteng terakota, dinding krem, teras berpilar kayu dengan dua kursi, pot monstera, pohon kamboja, dan pagar rendah taman',
+      'Ilustrasi eksterior Rumah Zen sesuai foto asli dengan kanopi klasik krem-terakota, dua pilar putih berlampu lentera, pintu ganda kayu ukir berornamen besi, batu alam krem, jalur batu lengkung, pohon kamboja, monstera, dan kendi air mancur taman',
     accentColor: '#E45B47',
     keyElements: [
-      'Dinding krem hangat & atap genteng terakota khas Indonesia',
-      'Teras teduh berpilar kayu dengan pintu utama & jendela jalusi',
-      'Dua kursi kayu teras & meja kecil untuk santai sore',
-      'Pot monstera, daun pisang, & pohon kamboja berbunga putih',
-      'Batu pijakan di halaman rumput hijau dengan pagar kayu rendah',
+      'Kanopi datar klasik krem-terakota & atap genteng terakota',
+      'Dua pilar kotak krem berprofil lengkap dengan lampu lentera dinding & gantung',
+      'Pintu ganda kayu ukir berpanel kaca besi tempa, kursi rotan, & pot monstera',
+      'Dinding bawah & pagar kanan dari batu alam krem hangat',
+      'Jalur batu alam lengkung, kamboja putih, tanaman puring, & kendi air mancur',
     ],
     palette: [
-      { label: 'Atap Terakota', hex: '#C66A43' },
-      { label: 'Dinding Krem', hex: '#F6EBDA' },
-      { label: 'Rumput Taman', hex: '#90B475' },
-      { label: 'Langit Biru', hex: '#A5D2EB' },
+      { label: 'Kanopi Terakota', hex: '#C66A43' },
+      { label: 'Batu Alam Krem', hex: '#E5D3B3' },
+      { label: 'Daun Puring', hex: '#8F334A' },
+      { label: 'Taman Tropis', hex: '#6F995B' },
     ],
     promptSpec:
-      "outside the exact same charming modest Indonesian family house (Teras & Halaman Depan Rumah Zen) from the reference image: warm cream plaster walls, traditional terracotta clay pitched tile roof, wide shaded tiled front veranda with wooden pillars, warm wooden front door and louvered wooden-framed windows with cream curtains, two cozy wooden terrace chairs and a tiny side table, potted monstera, banana plant, and white frangipani tree, stepping stones across a sunny green lawn with low cream wooden picket fence and soft pastel flowers, blue sky with fluffy white clouds, warm gouache and soft watercolor children's picture book style",
+      "outside the exact same real Indonesian family house (Teras & Halaman Depan Rumah Zen) from the reference illustration: warm cream-beige textured upper plaster walls with light tan natural stacked-stone cladding along the lower wall and column bases, grand flat classic cream-and-terracotta molded front porch canopy overhang with pitched terracotta clay tile roof rising on the left, two tall square white-cream fluted pillars each with a dark bronze wall lantern plus a hanging vintage black pendant lantern centered beneath the porch ceiling, double carved wooden front doors with arched wrought-iron glass panels flanked by two tall narrow dark-brown vertical glass windows with sheer curtains and small horizontal vents above, terracotta-tiled veranda with two wide steps, two curved wooden armchairs with tiny round side table on the left and potted green monstera in a white ceramic pot on the right, left wing wall with two narrow vertical windows under a classic white cornice canopy and blooming white frangipani tree on the curved brick-paved driveway, curved grey natural stone walkway framed by red-burgundy croton and green shrubs with soft garden lights, right-side tan stacked-stone garden wall with stepping stones, banana leaves peeking above, and a terracotta clay water-urn fountain over river pebbles, warm gouache and soft watercolor children's picture book style",
   },
   {
     id: 'kamar-mandi',
